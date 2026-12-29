@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <!-- TODO(security): Configure HTTP response headers (X-Frame-Options: DENY, Content-Security-Policy: frame-ancestors 'none', X-Content-Type-Options: nosniff, Permissions-Policy: camera=(), microphone=(), geolocation=()) on the deployment server or reverse proxy; static HTML/GitHub Pages cannot set custom HTTP headers. -->
+  <title>Benchmark Results — G-AdaKV</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="title-section">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <h1 class="hero-title">G-AdaKV: Cross-Layer Dynamic KV Cache<br>Management for Efficient LLM Inference</h1>
+        <p class="submission-text">LongBench 16-Task Results, Statistical Significance &amp; GPU Profiling</p>
+
+        <div class="authors">
+          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Global-AdaKV Research</span><sup>1</sup>
+        </div>
+        <div class="affiliations">
+          <sup>1</sup>36 complete runs · LLaMA-3.1-8B-Instruct &amp; Mistral-7B-Instruct-v0.2 · Aware &amp; Agnostic
+        </div>
+
+        <div class="action-buttons">
+          <a href="https://github.com/emir-oztunc/Global---AdaKV" target="_blank" rel="noopener noreferrer" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+            <span>Code</span>
+          </a>
+          <a href="demo.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Live Demo</span>
+          </a>
+          <a href="analysis.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Deep Analysis</span>
+          </a>
+        </div>
+
+        <nav class="nav-tabs-row" aria-label="Project pages">
+          <div class="module-tabs">
+            <a href="index.html" class="tab-pill tab-poster">Poster</a>
+            <a href="method.html" class="tab-pill tab-method">Method</a>
+            <a href="demo.html" class="tab-pill tab-demo">Live Demo</a>
+            <a href="results.html" class="tab-pill tab-results is-active" aria-current="page"><span class="tab-dot" aria-hidden="true"></span>Benchmarks</a>
+            <a href="analysis.html" class="tab-pill tab-analysis">Analysis</a>
+          </div>
+          <span class="nav-hint">filter model, regime &amp; budget</span>
+        </nav>
+      </div>
+
+      <div class="hero-prism-col" aria-hidden="true">
+        <div class="cube-container">
+          <div class="cube">
+            <div class="cube-face cube-face-front">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+              <span>Global Top-K</span>
+              <span class="cube-face-sub">Unified L×h Pool</span>
+            </div>
+            <div class="cube-face cube-face-right">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Zero-Padding</span>
+              <span class="cube-face-sub">0 ms KV Update</span>
+            </div>
+            <div class="cube-face cube-face-left">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>12/12 Wins</span>
+              <span class="cube-face-sub">LongBench Suite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="poster-container" id="results-root">
+    <section class="content-section">
+      <h2 class="section-title">Interactive Benchmark Filters</h2>
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Model filter">
+          <span class="filter-label">Model:</span>
+          <button type="button" class="filter-pill is-active" data-filter="model" data-value="llama">LLaMA-3.1-8B</button>
+          <button type="button" class="filter-pill" data-filter="model" data-value="mistral">Mistral-7B-v0.2</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Evaluation regime filter">
+          <span class="filter-label">Regime:</span>
+          <button type="button" class="filter-pill is-active" data-filter="eval_type" data-value="aware">Question-Aware</button>
+          <button type="button" class="filter-pill" data-filter="eval_type" data-value="agnostic">Question-Agnostic</button>
+        </div>
+        <div class="filter-group" role="group" aria-label="Budget filter">
+          <span class="filter-label">Budget:</span>
+          <button type="button" class="filter-pill is-active" data-filter="budget" data-value="all">All Budgets</button>
+          <button type="button" class="filter-pill" data-filter="budget" data-value="128">B = 128</button>
+          <button type="button" class="filter-pill" data-filter="budget" data-value="256">B = 256</button>
+          <button type="button" class="filter-pill" data-filter="budget" data-value="512">B = 512</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">
+        <span id="results-table-title">LongBench 16-Task Performance — LLaMA-3.1-8B (Question-Aware)</span>
+        <span class="fig-hint">Higher is better</span>
+      </h2>
+      <div class="table-wrap">
+        <table class="bench-table" id="full-results-table"></table>
+      </div>
+      <div class="table-legend">
+        <span><span class="legend-best">● Bold Green</span> = Best score per task &amp; budget &nbsp;|&nbsp; <span class="legend-second">● Underlined Blue</span> = 2nd Best</span>
+        <span>All numbers loaded directly from <code>master_accuracy_results.csv</code></span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">Statistical Significance Summary</h2>
+        <p class="prose-sm">
+          G-AdaKV wins <strong>12 out of 12</strong> model × budget × regime configurations (sign test <strong><em>p</em> &lt; 0.001</strong> under H₀: 50% win rate). Advantages are largest under tight memory budgets (B = 128) and prefix-caching agnostic inference.
+        </p>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th>Comparison (N = 6 each)</th><th>Mean Δ</th><th>Std Δ</th><th>Min Δ</th><th>Max Δ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-left">G-AdaKV vs. AdaKV-Pyr (Aware)</td><td class="m-h">+0.50</td><td>±0.14</td><td>+0.30</td><td>+0.70</td></tr>
+              <tr><td class="cell-left">G-AdaKV vs. AdaSnapKV (Aware)</td><td class="m-h">+0.51</td><td>±0.38</td><td>+0.25</td><td class="m-h">+1.40</td></tr>
+              <tr><td class="cell-left">G-AdaKV vs. AdaKV-Pyr (Agnostic)</td><td class="m-h">+0.75</td><td>±0.30</td><td>+0.37</td><td class="m-h">+1.26</td></tr>
+              <tr><td class="cell-left">G-AdaKV vs. AdaSnapKV (Agnostic)</td><td class="m-h">+0.55</td><td>±0.19</td><td>+0.17</td><td>+0.70</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">Hardware Profiling Table</h2>
+        <p class="prose-sm" id="profiling-table-subtitle">
+          Measured generation latency, peak GPU memory, compression ratio, and explicit KV-update cost:
+        </p>
+        <div class="table-wrap">
+          <table class="mini-table" id="profiling-results-table"></table>
+        </div>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">
+        <span>Accuracy Scaling vs. KV Cache Budget</span>
+        <span class="fig-hint">Click image to zoom</span>
+      </h2>
+      <div class="fig-frame">
+        <img src="figures/fig1_accuracy_vs_budget.png" class="zoomable-fig" alt="KV Cache Budget vs LongBench Average Score for LLaMA-3.1-8B and Mistral-7B-v0.2" data-caption="G-AdaKV (green diamonds) forms the strict upper envelope across all budgets (128, 256, 512) and both evaluation regimes (solid: Aware, dashed: Agnostic).">
+      </div>
+      <p class="fig-caption">
+        Across both <strong>LLaMA-3.1-8B</strong> and <strong>Mistral-7B-v0.2</strong>, G-AdaKV consistently forms the upper envelope at every budget point in both Question-Aware (solid curves) and Question-Agnostic (dashed curves) evaluation regimes.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Global-AdaKV (G-AdaKV) Research Project · <a href="index.html">Poster</a> · <a href="analysis.html">Deep Analysis &amp; Repro →</a>
+  </footer>
+
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">×</button>
+      <img src="" alt="" class="lightbox-img" id="lightbox-img">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <!-- TODO(security): Configure HTTP response headers (X-Frame-Options: DENY, Content-Security-Policy: frame-ancestors 'none', X-Content-Type-Options: nosniff, Permissions-Policy: camera=(), microphone=(), geolocation=()) on the deployment server or reverse proxy; static HTML/GitHub Pages cannot set custom HTTP headers. -->
+  <title>G-AdaKV: Cross-Layer Dynamic KV Cache Management</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="title-section">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <h1 class="hero-title">G-AdaKV: Cross-Layer Dynamic KV Cache<br>Management for Efficient LLM Inference</h1>
+        <p class="submission-text">SIU 2026 &amp; Graduation Thesis — Long-Context KV Cache Compression</p>
+
+        <div class="authors">
+          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Global-AdaKV Research</span><sup>1</sup>
+        </div>
+        <div class="affiliations">
+          <sup>1</sup>Independent / Graduation Thesis Project · Built on AdaKV, SnapKV &amp; LongBench
+        </div>
+
+        <div class="action-buttons">
+          <a href="https://github.com/emir-oztunc/Global---AdaKV" target="_blank" rel="noopener noreferrer" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+            <span>Code</span>
+          </a>
+          <a href="method.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Paper Method</span>
+          </a>
+          <a href="demo.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Live Demo</span>
+          </a>
+          <a href="results.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Results</span>
+          </a>
+        </div>
+
+        <nav class="nav-tabs-row" aria-label="Project pages">
+          <div class="module-tabs">
+            <a href="index.html" class="tab-pill tab-poster is-active" aria-current="page"><span class="tab-dot" aria-hidden="true"></span>Poster</a>
+            <a href="method.html" class="tab-pill tab-method">Method</a>
+            <a href="demo.html" class="tab-pill tab-demo">Live Demo</a>
+            <a href="results.html" class="tab-pill tab-results">Benchmarks</a>
+            <a href="analysis.html" class="tab-pill tab-analysis">Analysis</a>
+          </div>
+          <span class="nav-hint">click tabs to explore pages →</span>
+        </nav>
+      </div>
+
+      <div class="hero-prism-col" aria-hidden="true">
+        <div class="cube-container">
+          <div class="cube">
+            <div class="cube-face cube-face-front">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+              <span>Global Top-K</span>
+              <span class="cube-face-sub">Unified L×h Pool</span>
+            </div>
+            <div class="cube-face cube-face-right">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Zero-Padding</span>
+              <span class="cube-face-sub">0 ms KV Update</span>
+            </div>
+            <div class="cube-face cube-face-left">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>12/12 Wins</span>
+              <span class="cube-face-sub">LongBench Suite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="poster-container">
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">Abstract</h2>
+        <p class="prose">
+          The Key-Value (KV) cache is the primary GPU memory bottleneck during long-context inference in Large Language Models (LLMs). Existing eviction methods such as <strong>SnapKV</strong>, <strong>Ada-SnapKV</strong>, and <strong>Ada-Pyramid</strong> either restrict adaptive budget allocation to heads within a single layer or impose rigid monotonic pyramid schedules across depth. Other cross-layer approaches rely on multi-stage statistical heuristics.
+        </p>
+        <p class="prose">
+          We introduce <strong>G-AdaKV (Global-AdaKV)</strong>, a simple, unified framework that pools attention scores across all transformer layers (<em>L</em>) and KV heads (<em>h</em>) and allocates the total cache budget through a single <strong>global Top-K selection</strong> combined with a lightweight safeguard floor (<em>α</em> = 0.2). Across <strong>36 LongBench evaluations</strong> spanning 16 long-context tasks, two open-weight GQA models (<strong>LLaMA-3.1-8B-Instruct</strong> and <strong>Mistral-7B-Instruct-v0.2</strong>), three tight budgets (<em>B</em> ∈ {128, 256, 512}), and both <strong>Question-Aware</strong> and <strong>Question-Agnostic</strong> regimes, G-AdaKV achieves the highest overall average in <strong>12 out of 12 configurations</strong> (<em>p</em> &lt; 0.001) while eliminating explicit KV-update overhead via zero-padding FlashAttention.
+        </p>
+        <div class="stat-strip">
+          <div class="stat-badge stat-badge-sky">
+            <span class="stat-value">12 / 12</span>
+            <span class="stat-label">Config Wins</span>
+          </div>
+          <div class="stat-badge stat-badge-mint">
+            <span class="stat-value">16 Tasks</span>
+            <span class="stat-label">LongBench Suite</span>
+          </div>
+          <div class="stat-badge stat-badge-amber">
+            <span class="stat-value">0 ms</span>
+            <span class="stat-label">KV Update Cost</span>
+          </div>
+          <div class="stat-badge stat-badge-lav">
+            <span class="stat-value">+1.40</span>
+            <span class="stat-label">Max Gain (pts)</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">
+          <span>System Architecture</span>
+          <span class="fig-hint">Click image to zoom</span>
+        </h2>
+        <div class="fig-frame">
+          <img src="figures/fig_pyramidkv_vs_gadakv.png" class="zoomable-fig" alt="Comparison between monotonic PyramidKV / Ada-Pyramid schedule and G-AdaKV cross-layer global Top-K selection" data-caption="PyramidKV / Ada-Pyramid enforces a rigid monotonic budget taper across depth, whereas G-AdaKV pools all layers and heads to select the globally highest-scoring KV entries.">
+        </div>
+        <p class="fig-caption">
+          <strong>(a) Monotonic PyramidKV / Ada-Pyramid vs. (b) G-AdaKV (Ours).</strong> Instead of forcing a predetermined linear decay from shallow to deep layers, G-AdaKV dynamically redirects capacity from sparse layers to high-entropy anchor and intermediate reasoning layers in a single global Top-K pass.
+        </p>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">
+        <span>Benchmark Results Snapshot</span>
+        <span class="inline-cta-row">
+          <a href="results.html" class="tab-pill tab-results">Open Full 16-Task Explorer →</a>
+        </span>
+      </h2>
+
+      <div class="tables-side-by-side">
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th colspan="6">Overall Average — Question-Aware (16 Tasks)</th></tr>
+              <tr><th>Model</th><th>B</th><th>AdaSnap</th><th>AdaPyr</th><th>G-AdaKV</th><th>Δ Best</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>128</td><td>43.18</td><td class="m-s">43.26</td><td class="m-h">43.90</td><td class="m-delta">+0.64</td></tr>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>256</td><td class="m-s">45.75</td><td>45.64</td><td class="m-h">46.04</td><td class="m-delta">+0.29</td></tr>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>512</td><td class="m-s">47.33</td><td>47.27</td><td class="m-h">47.70</td><td class="m-delta">+0.37</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>128</td><td>33.58</td><td class="m-s">34.28</td><td class="m-h">34.98</td><td class="m-delta">+0.70</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>256</td><td class="m-s">36.82</td><td class="m-s">36.82</td><td class="m-h">37.12</td><td class="m-delta">+0.30</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>512</td><td class="m-s">38.76</td><td>38.49</td><td class="m-h">39.01</td><td class="m-delta">+0.25</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th colspan="6">Overall Average — Question-Agnostic (Prefix Cache)</th></tr>
+              <tr><th>Model</th><th>B</th><th>AdaSnap</th><th>AdaPyr</th><th>G-AdaKV</th><th>Δ Best</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>128</td><td>33.17</td><td class="m-s">33.28</td><td class="m-h">33.87</td><td class="m-delta">+0.59</td></tr>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>256</td><td class="m-s">35.20</td><td>34.95</td><td class="m-h">35.85</td><td class="m-delta">+0.65</td></tr>
+              <tr><td class="cell-left">LLaMA-3.1-8B</td><td>512</td><td class="m-s">38.28</td><td>38.08</td><td class="m-h">38.45</td><td class="m-delta">+0.17</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>128</td><td>24.39</td><td class="m-s">24.41</td><td class="m-h">25.04</td><td class="m-delta">+0.63</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>256</td><td class="m-s">26.46</td><td>26.25</td><td class="m-h">27.02</td><td class="m-delta">+0.56</td></tr>
+              <tr><td class="cell-left">Mistral-7B-v0.2</td><td>512</td><td class="m-s">28.63</td><td>27.97</td><td class="m-h">29.23</td><td class="m-delta">+0.60</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="mini-table">
+          <thead>
+            <tr><th colspan="6">Hardware Efficiency &amp; Profiling Summary (B = 512, Question-Aware)</th></tr>
+            <tr><th>Model</th><th>Method</th><th>Gen. Time (s)</th><th>Peak GPU Mem. (MB)</th><th>Comp. Ratio</th><th>KV Update (ms)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="cell-left">LLaMA-3.1-8B</td><td>AdaKV-Pyramid</td><td class="m-s">2.877</td><td class="m-h">16,656</td><td>0.090</td><td class="m-s">1,255</td></tr>
+            <tr><td class="cell-left">LLaMA-3.1-8B</td><td>AdaSnapKV</td><td class="m-h">2.873</td><td class="m-h">16,656</td><td>0.090</td><td>1,258</td></tr>
+            <tr><td class="cell-left">LLaMA-3.1-8B</td><td class="cell-left"><strong>G-AdaKV (Ours)</strong></td><td>2.884</td><td>17,949</td><td>dynamic</td><td class="m-h">0 (native)</td></tr>
+            <tr><td class="cell-left">Mistral-7B-v0.2</td><td>AdaKV-Pyramid</td><td class="m-s">3.008</td><td class="m-s">15,276</td><td>0.077</td><td class="m-s">1,365</td></tr>
+            <tr><td class="cell-left">Mistral-7B-v0.2</td><td>AdaSnapKV</td><td class="m-h">2.980</td><td class="m-h">15,275</td><td>0.077</td><td>1,374</td></tr>
+            <tr><td class="cell-left">Mistral-7B-v0.2</td><td class="cell-left"><strong>G-AdaKV (Ours)</strong></td><td>3.028</td><td>16,711</td><td>dynamic</td><td class="m-h">0 (native)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-legend">
+        <span><span class="legend-best">● Best</span> &nbsp; <span class="legend-second">● 2nd Best</span> &nbsp;|&nbsp; <strong>12/12 Wins</strong> (sign test <em>p</em> &lt; 0.001) • 36 Benchmark Runs</span>
+        <span>Mistral B=512 Agnostic gain: <strong>+1.26 pts</strong> vs AdaKV-Pyramid</span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">
+          <span>Empirical Cross-Layer Allocation</span>
+          <span class="fig-hint">Click to zoom</span>
+        </h2>
+        <div class="fig-frame">
+          <img src="figures/fig7_gadakv_layer_budget.png" class="zoomable-fig" alt="G-AdaKV head budget heatmap, per-layer budget profile, and attention entropy profile for LLaMA-3.1-8B at B=512" data-caption="Empirical G-AdaKV cross-layer budget allocation on LLaMA-3.1-8B (B=512) alongside layer attention entropy.">
+        </div>
+        <p class="fig-caption">
+          Without any hand-crafted layer schedule, G-AdaKV naturally discovers three functional regimes: <strong>Layer 0 (Prefilling Anchor)</strong> receiving high capacity (&gt;9.5k tokens), <strong>Intermediate Reasoning Layers (L8–L16)</strong> drawing peak semantic capacity, and <strong>Deep Layers (&gt;L20)</strong> staying sparse and compact.
+        </p>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">Explore the Project Pages</h2>
+        <p class="prose-sm">
+          Each tab in the header navigates to a dedicated page with deeper technical details, interactive empirical tools, and reproducible benchmarks:
+        </p>
+        <div class="grid-4">
+          <a href="method.html" class="nav-card nav-card-amber">
+            <span class="nav-card-title">Method &amp; Algorithm</span>
+            <span class="nav-card-desc">Mathematical formulation, Algorithm 1 pseudocode, safeguard floor α, and zero-padding FlashAttention cache.</span>
+          </a>
+          <a href="demo.html" class="nav-card nav-card-mint">
+            <span class="nav-card-title">Interactive Live Demo</span>
+            <span class="nav-card-desc">Inspect real 32×8 KV budget heatmaps across 2 models, 16 LongBench tasks, 3 budgets, and live α tuning.</span>
+          </a>
+          <a href="results.html" class="nav-card nav-card-lav">
+            <span class="nav-card-title">Benchmark Explorer</span>
+            <span class="nav-card-desc">Filterable 16-task LongBench scoreboards, Aware vs Agnostic switches, significance tests, and GPU profiling.</span>
+          </a>
+          <a href="analysis.html" class="nav-card nav-card-coral">
+            <span class="nav-card-title">Analysis &amp; Repro</span>
+            <span class="nav-card-desc">Robustness gap, Pareto frontier, entropy correlation, overhead breakdown, and Docker/CLI commands.</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">Benchmark Suite (LongBench)</h2>
+        <p class="prose-sm">
+          Evaluated across <strong>16 long-context English tasks</strong> grouped into 6 categories on <strong>LLaMA-3.1-8B-Instruct</strong> (max 60,000 tokens) and <strong>Mistral-7B-Instruct-v0.2</strong> (max 31,500 tokens), both 32-layer GQA models with 8 KV heads:
+        </p>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th>Category</th><th>Datasets</th><th>Metric</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-left">Single-Doc QA</td><td class="cell-left">NrtvQA, Qasper, MF-en</td><td>F1 Score</td></tr>
+              <tr><td class="cell-left">Multi-Doc QA</td><td class="cell-left">HotpotQA, 2WikiMQA, MuSiQue</td><td>F1 Score</td></tr>
+              <tr><td class="cell-left">Summarization</td><td class="cell-left">GovReport, QMSum, MultiNews</td><td>Rouge-L</td></tr>
+              <tr><td class="cell-left">Few-Shot</td><td class="cell-left">TREC, TriviaQA, SAMSum</td><td>Acc / F1 / Rouge-L</td></tr>
+              <tr><td class="cell-left">Synthetic</td><td class="cell-left">PCount, PRe</td><td>Accuracy</td></tr>
+              <tr><td class="cell-left">Code</td><td class="cell-left">LCC, RepoBench-P</td><td>Edit Sim</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">Citation</h2>
+        <div class="code-box-wrap">
+          <button type="button" class="btn-copy" data-copy-target="citation-text">Copy</button>
+          <pre class="code-block" id="citation-text">@inproceedings{oztunc2026gadakv,
+  title     = {G-AdaKV: Cross-Layer Dynamic KV Cache Management
+               for Efficient Large Language Model Inference},
+  author    = {{\"O}ztun{\c{c}}, Emir},
+  booktitle = {IEEE Signal Processing and Communications
+               Applications Conference (SIU)},
+  year      = {2026},
+  url       = {https://github.com/emir-oztunc/Global---AdaKV}
+}</pre>
+        </div>
+        <p class="prose-sm">
+          Built upon <strong>AdaKV</strong> (Feng et al., 2024), <strong>SnapKV</strong> (Li et al., NeurIPS 2024), and <strong>LongBench</strong> (Bai et al., ACL 2024).
+        </p>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">Contact &amp; Repository</h2>
+      <div class="contact-center">
+        <p class="prose"><strong>GitHub Repository:</strong> <a href="https://github.com/emir-oztunc/Global---AdaKV" target="_blank" rel="noopener noreferrer">github.com/emir-oztunc/Global---AdaKV</a></p>
+        <p class="prose-sm"><strong>Acknowledgements:</strong> Built upon <a href="https://github.com/FFY0/AdaKV" target="_blank" rel="noopener noreferrer">FFY0/AdaKV</a>, <a href="https://github.com/FasterDecoding/SnapKV" target="_blank" rel="noopener noreferrer">FasterDecoding/SnapKV</a>, and <a href="https://github.com/THUDM/LongBench" target="_blank" rel="noopener noreferrer">THUDM/LongBench</a> · MIT License</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Global-AdaKV (G-AdaKV) Research Project · Self-contained academic poster website
+  </footer>
+
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">×</button>
+      <img src="" alt="" class="lightbox-img" id="lightbox-img">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

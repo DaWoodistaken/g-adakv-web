@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <!-- TODO(security): Configure HTTP response headers (X-Frame-Options: DENY, Content-Security-Policy: frame-ancestors 'none', X-Content-Type-Options: nosniff, Permissions-Policy: camera=(), microphone=(), geolocation=()) on the deployment server or reverse proxy; static HTML/GitHub Pages cannot set custom HTTP headers. -->
+  <title>Method &amp; Algorithm — G-AdaKV</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="title-section">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <h1 class="hero-title">G-AdaKV: Cross-Layer Dynamic KV Cache<br>Management for Efficient LLM Inference</h1>
+        <p class="submission-text">Method, Mathematical Formulation &amp; Algorithm 1</p>
+
+        <div class="authors">
+          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Global-AdaKV Research</span><sup>1</sup>
+        </div>
+        <div class="affiliations">
+          <sup>1</sup>Independent / Graduation Thesis Project · Built on AdaKV, SnapKV &amp; LongBench
+        </div>
+
+        <div class="action-buttons">
+          <a href="https://github.com/emir-oztunc/Global---AdaKV" target="_blank" rel="noopener noreferrer" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+            <span>Code</span>
+          </a>
+          <a href="demo.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Try Simulator</span>
+          </a>
+          <a href="results.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Results</span>
+          </a>
+        </div>
+
+        <nav class="nav-tabs-row" aria-label="Project pages">
+          <div class="module-tabs">
+            <a href="index.html" class="tab-pill tab-poster">Poster</a>
+            <a href="method.html" class="tab-pill tab-method is-active" aria-current="page"><span class="tab-dot" aria-hidden="true"></span>Method</a>
+            <a href="demo.html" class="tab-pill tab-demo">Live Demo</a>
+            <a href="results.html" class="tab-pill tab-results">Benchmarks</a>
+            <a href="analysis.html" class="tab-pill tab-analysis">Analysis</a>
+          </div>
+          <span class="nav-hint">global Top-K formulation</span>
+        </nav>
+      </div>
+
+      <div class="hero-prism-col" aria-hidden="true">
+        <div class="cube-container">
+          <div class="cube">
+            <div class="cube-face cube-face-front">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+              <span>Global Top-K</span>
+              <span class="cube-face-sub">Unified L×h Pool</span>
+            </div>
+            <div class="cube-face cube-face-right">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Zero-Padding</span>
+              <span class="cube-face-sub">0 ms KV Update</span>
+            </div>
+            <div class="cube-face cube-face-left">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>12/12 Wins</span>
+              <span class="cube-face-sub">LongBench Suite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="poster-container">
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">Motivation &amp; Prior Limitations</h2>
+        <p class="prose">
+          During autoregressive decoding, storing Key and Value tensors grows linearly with sequence length, creating severe memory-bandwidth and VRAM bottlenecks. Existing eviction methods address this bottleneck with fragmented assumptions:
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Sliding Window (StreamingLLM):</strong> Retains only sink and recent tokens, risking loss of long-range mid-context facts.</li>
+          <li><strong>Uniform Top-K (SnapKV):</strong> Allocates an identical budget <em>B</em> to every layer and attention head, ignoring drastic variance in attention sparsity.</li>
+          <li><strong>Intra-Layer Adaptive (Ada-SnapKV):</strong> Optimizes per-head budgets inside each layer independently, preventing sparse layers from transferring spare capacity to dense layers.</li>
+          <li><strong>Rigid Pyramid (Ada-Pyramid):</strong> Enforces a monotonic linear decay from shallow to deep layers, under-allocating critical intermediate reasoning layers (e.g., L8–L16).</li>
+          <li><strong>Heuristic Cross-Layer (LAVa, CAKE):</strong> Rely on indirect per-layer statistical indicators and multi-stage tuning pipelines.</li>
+        </ul>
+        <p class="prose">
+          <strong>G-AdaKV</strong> eliminates artificial layer schedules and multi-stage heuristics by evaluating all <em>L × h</em> heads inside a single unified attention pool.
+        </p>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">Mathematical Formulation</h2>
+        <div class="equation-box">
+          <span class="equation-label">Equation 1 — Global Eviction Loss Upper Bound</span>
+          <span class="equation-math">E<sub>global</sub> = 2·L·h·C − 2·C · ∑<sub>l=1..L</sub> ∑<sub>i=1..h</sub> ∑<sub>j∈Ω</sub> A<sup>j</sup><sub>l,i</sub></span>
+          <span class="equation-note">Generalizes AdaKV Theorem 3.1 across all <em>L</em> layers and <em>h</em> heads; <em>C</em> bounds max row norm and Ω is the global Top-<em>B<sub>total</sub></em> token set.</span>
+        </div>
+
+        <div class="equation-box">
+          <span class="equation-label">Equation 2 — Raw Attention-Driven Head Budget</span>
+          <span class="equation-math">B̂<sub>l,i</sub> = ∑<sub>j=1..n</sub> 𝟙(A<sup>j</sup><sub>l,i</sub> ∈ Ω), &nbsp;&nbsp; B<sub>total</sub> = L · h · b<sub>avg</sub></span>
+          <span class="equation-note">Each layer-head pair (<em>l, i</em>) receives capacity equal to the number of its tokens surviving the global Top-<em>K</em> selection.</span>
+        </div>
+
+        <div class="equation-box">
+          <span class="equation-label">Equation 3 — Safeguard Floor Allocation</span>
+          <span class="equation-math">B<sup>*</sup><sub>l,i</sub> = round((1 − α) · B̂<sub>l,i</sub> + α · B<sub>total</sub> / (L · h))</span>
+          <span class="equation-note">Prevents sparse heads from starving by linearly mixing the global Top-<em>K</em> budget with a uniform floor controlled by α (default <strong>α = 0.2</strong>).</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="content-section">
+        <h2 class="section-title">Algorithm 1: G-AdaKV Budget Allocation</h2>
+        <p class="prose-sm">
+          Executed once between prefilling and autoregressive decoding to assign dynamic capacities across all layers and GQA heads:
+        </p>
+        <ol class="algo-list">
+          <li>B<sub>total</sub> ← b × L × h <span class="algo-comment">// global token budget</span></li>
+          <li>G ← [ ]</li>
+          <li><span class="algo-kw">for</span> l = 1 <span class="algo-kw">to</span> L <span class="algo-kw">do</span></li>
+          <li>&nbsp;&nbsp;<span class="algo-kw">for</span> i = 1 <span class="algo-kw">to</span> h <span class="algo-kw">do</span></li>
+          <li>&nbsp;&nbsp;&nbsp;&nbsp;G.append(A<sub>l,i</sub>) <span class="algo-comment">// collect pooled attention scores</span></li>
+          <li>&nbsp;&nbsp;<span class="algo-kw">end for</span></li>
+          <li><span class="algo-kw">end for</span></li>
+          <li>G<sub>flat</sub> ← Concat(G) <span class="algo-comment">// flatten to [L × h × seq_len]</span></li>
+          <li>Ω ← Top-k(G<sub>flat</sub>, k = B<sub>total</sub>) <span class="algo-comment">// global Top-K selection</span></li>
+          <li>count ← Zeros(L, h)</li>
+          <li><span class="algo-kw">for all</span> idx ∈ Ω <span class="algo-kw">do</span></li>
+          <li>&nbsp;&nbsp;l ← idx // (h × seq_len); &nbsp; i ← (idx // seq_len) mod h</li>
+          <li>&nbsp;&nbsp;count[l][i] ← count[l][i] + 1</li>
+          <li><span class="algo-kw">end for</span></li>
+          <li>floor_cap ← b × α <span class="algo-comment">// safeguard minimum</span></li>
+          <li><span class="algo-kw">for</span> l = 1 <span class="algo-kw">to</span> L, i = 1 <span class="algo-kw">to</span> h <span class="algo-kw">do</span></li>
+          <li>&nbsp;&nbsp;B<sup>*</sup><sub>l,i</sub> ← round(count[l][i] × (1 − α) + floor_cap)</li>
+          <li><span class="algo-kw">end for</span></li>
+          <li><span class="algo-kw">return</span> {B<sup>*</sup><sub>l,i</sub>}</li>
+        </ol>
+      </article>
+
+      <article class="content-section">
+        <h2 class="section-title">System Implementation &amp; Hyperparameters</h2>
+        <p class="prose">
+          Handling asymmetric head budgets with padded tensors would waste VRAM and copy bandwidth. G-AdaKV stores heterogeneous head caches contiguously using <code>DynamicCacheSplitHeadFlatten</code>, integrating directly with <strong>variable-length FlashAttention</strong> for zero-padding execution.
+        </p>
+        <ul class="bullet-list">
+          <li><strong>Monkeypatch Architecture:</strong> Runtime replacement via <code>adaptive_snapkv/monkeypatch/</code> — zero changes to HuggingFace model source files.</li>
+          <li><strong>Zero KV Update Penalty:</strong> Eliminates the 1,255–1,374 ms explicit eviction overhead observed in AdaKV-Pyramid and AdaSnapKV baselines.</li>
+          <li><strong>Mode Flags:</strong> Supports <code>dyn</code> (G-AdaKV), <code>ada</code> (AdaKV / Ada-Pyramid), and <code>fix</code> (SnapKV fixed uniform baseline).</li>
+          <li><strong>GQA Support:</strong> Max-pooling aligns grouped query heads to shared KV heads (8 KV heads on both LLaMA-3.1-8B and Mistral-7B-v0.2).</li>
+        </ul>
+
+        <h3 class="sub-heading">Default Experimental Configuration</h3>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th>Parameter</th><th>Value</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-left">Cache Budget (<em>B</em>)</td><td>128 / 256 / 512</td><td class="cell-left">Avg. tokens kept per head</td></tr>
+              <tr><td class="cell-left">Safeguard Floor (α)</td><td>0.20</td><td class="cell-left">Minimum uniform budget fraction</td></tr>
+              <tr><td class="cell-left">Observation Window</td><td>32 tokens</td><td class="cell-left">Recent queries scoring past KVs</td></tr>
+              <tr><td class="cell-left">Max-Pool Kernel</td><td>7</td><td class="cell-left">Smooths attention importance</td></tr>
+              <tr><td class="cell-left">Context Limit</td><td>60k / 31.5k</td><td class="cell-left">LLaMA-3.1-8B / Mistral-7B-v0.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">
+        <span>Visual Selection Behavior</span>
+        <span class="fig-hint">Click any figure to zoom</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <div class="fig-frame">
+            <img src="figures/fig_gadakv_illustration_en.png" class="zoomable-fig" alt="G-AdaKV KV selection illustration showing Layer 0, Layer 2, Layer 13, Layer 25, and Layer 31" data-caption="G-AdaKV retains broad context in Layer 0 (anchor) and intermediate reasoning layers (Layer 13) while keeping sparse layers compact.">
+          </div>
+          <p class="fig-caption"><strong>G-AdaKV Selection Pattern:</strong> Blue-outlined cells mark kept KV pairs. Dense semantic layers (L0, L13) naturally receive far more tokens than sparse layers (L2, L31), while sink and local window tokens stay protected.</p>
+        </div>
+        <div>
+          <div class="fig-frame">
+            <img src="figures/fig_llama_vs_mistral_b512.png" class="zoomable-fig" alt="Side-by-side comparison of G-AdaKV selection on LLaMA-3.1-8B-Instruct and Mistral-7B-Instruct-v0.2 at B=512" data-caption="Cross-architecture comparison of G-AdaKV (B=512) on LLaMA-3.1-8B-Instruct vs Mistral-7B-Instruct-v0.2.">
+          </div>
+          <p class="fig-caption"><strong>Cross-Model Generality (B=512):</strong> Both LLaMA-3.1-8B and Mistral-7B-v0.2 exhibit non-monotonic, content-adaptive cross-layer allocations that fixed pyramid schedules cannot express.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Global-AdaKV (G-AdaKV) Research Project · <a href="index.html">Back to Poster</a> · <a href="demo.html">Open Live Demo →</a>
+  </footer>
+
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close preview">×</button>
+      <img src="" alt="" class="lightbox-img" id="lightbox-img">
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

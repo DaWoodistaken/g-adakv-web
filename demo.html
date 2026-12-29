@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <!-- TODO(security): Configure HTTP response headers (X-Frame-Options: DENY, Content-Security-Policy: frame-ancestors 'none', X-Content-Type-Options: nosniff, Permissions-Policy: camera=(), microphone=(), geolocation=()) on the deployment server or reverse proxy; static HTML/GitHub Pages cannot set custom HTTP headers. -->
+  <title>Interactive Live Demo — G-AdaKV</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="title-section">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <h1 class="hero-title">G-AdaKV: Cross-Layer Dynamic KV Cache<br>Management for Efficient LLM Inference</h1>
+        <p class="submission-text">Interactive Cross-Layer Budget Allocation Simulator (Real Empirical Data)</p>
+
+        <div class="authors">
+          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Global-AdaKV Research</span><sup>1</sup>
+        </div>
+        <div class="affiliations">
+          <sup>1</sup>96 empirical 32×8 allocation matrices extracted directly from LongBench evaluation runs
+        </div>
+
+        <div class="action-buttons">
+          <a href="https://github.com/emir-oztunc/Global---AdaKV" target="_blank" rel="noopener noreferrer" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.21.67.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+            <span>Code</span>
+          </a>
+          <a href="results.html" class="btn-dark-pill">
+            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span>Full Benchmarks</span>
+          </a>
+        </div>
+
+        <nav class="nav-tabs-row" aria-label="Project pages">
+          <div class="module-tabs">
+            <a href="index.html" class="tab-pill tab-poster">Poster</a>
+            <a href="method.html" class="tab-pill tab-method">Method</a>
+            <a href="demo.html" class="tab-pill tab-demo is-active" aria-current="page"><span class="tab-dot" aria-hidden="true"></span>Live Demo</a>
+            <a href="results.html" class="tab-pill tab-results">Benchmarks</a>
+            <a href="analysis.html" class="tab-pill tab-analysis">Analysis</a>
+          </div>
+          <span class="nav-hint">hover cells to inspect exact tokens</span>
+        </nav>
+      </div>
+
+      <div class="hero-prism-col" aria-hidden="true">
+        <div class="cube-container">
+          <div class="cube">
+            <div class="cube-face cube-face-front">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg>
+              <span>Global Top-K</span>
+              <span class="cube-face-sub">Unified L×h Pool</span>
+            </div>
+            <div class="cube-face cube-face-right">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Zero-Padding</span>
+              <span class="cube-face-sub">0 ms KV Update</span>
+            </div>
+            <div class="cube-face cube-face-left">
+              <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>12/12 Wins</span>
+              <span class="cube-face-sub">LongBench Suite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="poster-container">
+    <section class="content-section" id="demo-root">
+      <h2 class="section-title">
+        <span>Interactive Demo: <span class="section-title-accent">G-AdaKV Cross-Layer Budget Simulator</span></span>
+        <span class="fig-hint">Runs 100% offline from empirical NPZ data</span>
+      </h2>
+
+      <div class="demo-layout">
+        <div class="demo-left">
+          <div class="demo-card-left">
+            <h3 class="demo-panel-title">Configuration &amp; Metrics</h3>
+
+            <div class="control-group">
+              <label for="demo-model" class="control-label">Backbone Model</label>
+              <select id="demo-model" class="control-select">
+                <option value="llama">LLaMA-3.1-8B-Instruct (32L × 8H)</option>
+                <option value="mistral">Mistral-7B-Instruct-v0.2 (32L × 8H)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="demo-task" class="control-label">LongBench Task</label>
+              <select id="demo-task" class="control-select"></select>
+            </div>
+
+            <div class="control-group">
+              <label for="demo-budget" class="control-label">Average Budget per Head (B)</label>
+              <select id="demo-budget" class="control-select">
+                <option value="128">B = 128 tokens / head (32,768 total)</option>
+                <option value="256">B = 256 tokens / head (65,536 total)</option>
+                <option value="512" selected>B = 512 tokens / head (131,072 total)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="demo-alpha" class="control-label">
+                <span>Safeguard Floor (α)</span>
+                <span id="demo-alpha-val">0.20</span>
+              </label>
+              <input type="range" id="demo-alpha" class="control-range" min="0" max="0.5" step="0.05" value="0.20">
+            </div>
+
+            <button type="button" id="demo-run-btn" class="btn-assessment">Run G-AdaKV Allocation</button>
+
+            <div class="info-box" id="demo-task-info">
+              Loading empirical LongBench sample statistics...
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-card kpi-card-sky">
+                <span class="kpi-name">Layer 0 Anchor</span>
+                <span class="kpi-num" id="kpi-l0">-</span>
+                <span class="kpi-unit">tokens</span>
+              </div>
+              <div class="kpi-card kpi-card-amber">
+                <span class="kpi-name">Peak Mid-Layer</span>
+                <span class="kpi-num" id="kpi-peak">-</span>
+                <span class="kpi-unit" id="kpi-peak-layer">layer -</span>
+              </div>
+              <div class="kpi-card kpi-card-lav">
+                <span class="kpi-name">Max / Min Ratio</span>
+                <span class="kpi-num" id="kpi-spread">-</span>
+                <span class="kpi-unit">layer span</span>
+              </div>
+            </div>
+
+            <div class="recommendation-card" id="demo-score-card">
+              <h4 class="rec-heading">Empirical LongBench Task Score</h4>
+              <div class="rec-main-score" id="demo-score-main">-</div>
+              <div class="rec-detail" id="demo-score-aware">Aware: -</div>
+              <div class="rec-detail" id="demo-score-agnostic">Agnostic: -</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-right">
+          <div class="demo-card-right">
+            <h3 class="demo-panel-title">Empirical 32-Layer × 8-Head Allocation</h3>
+
+            <div class="canvas-panel">
+              <div class="canvas-header">
+                <h4 class="canvas-title">Head-Level Budget Heatmap (G-AdaKV Tokens per KV Head)</h4>
+                <span class="fig-hint">H0–H7 × L0–L31</span>
+              </div>
+              <canvas id="heatmap-canvas" class="heatmap-canvas" width="760" height="410"></canvas>
+              <div class="hover-readout" id="heatmap-tooltip-bar">
+                Move cursor over any (Layer, Head) cell to compare G-AdaKV vs. PyramidKV budgets.
+              </div>
+            </div>
+
+            <div class="canvas-panel">
+              <div class="canvas-header">
+                <h4 class="canvas-title">Per-Layer Total Budget: G-AdaKV (Bars) vs. PyramidKV (Coral) vs. Uniform (Dashed)</h4>
+                <span class="fig-hint">tokens / layer</span>
+              </div>
+              <canvas id="profile-canvas" class="profile-canvas" width="760" height="240"></canvas>
+            </div>
+
+            <div class="grid-3">
+              <div class="regime-card">
+                <span class="regime-title">Shallow Anchor (L0–L3)</span>
+                <span class="regime-pct" id="regime-shallow-pct">-</span>
+                <span class="regime-sub" id="regime-shallow-sub">-</span>
+              </div>
+              <div class="regime-card">
+                <span class="regime-title">Reasoning Mid (L8–L16)</span>
+                <span class="regime-pct" id="regime-mid-pct">-</span>
+                <span class="regime-sub" id="regime-mid-sub">-</span>
+              </div>
+              <div class="regime-card">
+                <span class="regime-title">Sparse Deep (L20–L31)</span>
+                <span class="regime-pct" id="regime-deep-pct">-</span>
+                <span class="regime-sub" id="regime-deep-sub">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2 class="section-title">How the Safeguard Slider (α) Works</h2>
+      <p class="prose-sm">
+        At <strong>α = 0.20</strong> (the default used in our LongBench experiments), the simulator displays the exact empirical 32×8 budget matrix recorded directly from the GPU inference run. Dragging α toward <strong>0.00</strong> removes the safety floor to reveal pure global Top-<em>K</em> sparsity (sharp anchor and reasoning spikes), while dragging α toward <strong>0.50</strong> pulls all heads halfway toward a uniform SnapKV allocation using <code>B* = round((1−α)·B̂ + α·B)</code>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Global-AdaKV (G-AdaKV) Research Project · <a href="index.html">Poster</a> · <a href="results.html">Full Benchmark Explorer →</a>
+  </footer>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
