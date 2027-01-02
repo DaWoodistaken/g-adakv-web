@@ -16,12 +16,17 @@
         <p class="submission-text">Method, Mathematical Formulation &amp; Algorithm 1</p>
 
         <div class="authors">
-          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span>Davut Yasir Cano</span><sup>1</sup>
           <span class="author-sep">·</span>
-          <span>Global-AdaKV Research</span><sup>1</sup>
+          <span>Emir Zal Öztunç</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Oğuzhan Çelik</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Mehmet Tunçel</span><sup>2</sup>
         </div>
         <div class="affiliations">
-          <sup>1</sup>Independent / Graduation Thesis Project · Built on AdaKV, SnapKV &amp; LongBench
+          <sup>1</sup>Department of Artificial Intelligence and Data Engineering, Istanbul Technical University, Istanbul, Turkey<br>
+          <sup>2</sup>Artificial Intelligence and Data Science Application and Research Center, Istanbul Technical University, Istanbul, Turkey
         </div>
 
         <div class="action-buttons">
@@ -66,8 +71,8 @@
             </div>
             <div class="cube-face cube-face-left">
               <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span>12/12 Wins</span>
-              <span class="cube-face-sub">LongBench Suite</span>
+              <span>9/10 Wins</span>
+              <span class="cube-face-sub">B = 128 – 2048</span>
             </div>
           </div>
         </div>
@@ -111,7 +116,7 @@
         <div class="equation-box">
           <span class="equation-label">Equation 3 — Safeguard Floor Allocation</span>
           <span class="equation-math">B<sup>*</sup><sub>l,i</sub> = round((1 − α) · B̂<sub>l,i</sub> + α · B<sub>total</sub> / (L · h))</span>
-          <span class="equation-note">Prevents sparse heads from starving by linearly mixing the global Top-<em>K</em> budget with a uniform floor controlled by α (default <strong>α = 0.2</strong>).</span>
+          <span class="equation-note">Prevents sparse heads from starving by linearly mixing the global Top-<em>K</em> budget with a uniform floor controlled by α (HPO default: <strong>α = 0.05</strong>).</span>
         </div>
       </article>
     </section>
@@ -157,18 +162,18 @@
           <li><strong>GQA Support:</strong> Max-pooling aligns grouped query heads to shared KV heads (8 KV heads on both LLaMA-3.1-8B and Mistral-7B-v0.2).</li>
         </ul>
 
-        <h3 class="sub-heading">Default Experimental Configuration</h3>
+        <h3 class="sub-heading">Experimental Configuration (G-AdaKV HPO)</h3>
         <div class="table-wrap">
           <table class="mini-table">
             <thead>
               <tr><th>Parameter</th><th>Value</th><th>Role</th></tr>
             </thead>
             <tbody>
-              <tr><td class="cell-left">Cache Budget (<em>B</em>)</td><td>128 / 256 / 512</td><td class="cell-left">Avg. tokens kept per head</td></tr>
-              <tr><td class="cell-left">Safeguard Floor (α)</td><td>0.20</td><td class="cell-left">Minimum uniform budget fraction</td></tr>
-              <tr><td class="cell-left">Observation Window</td><td>32 tokens</td><td class="cell-left">Recent queries scoring past KVs</td></tr>
-              <tr><td class="cell-left">Max-Pool Kernel</td><td>7</td><td class="cell-left">Smooths attention importance</td></tr>
-              <tr><td class="cell-left">Context Limit</td><td>60k / 31.5k</td><td class="cell-left">LLaMA-3.1-8B / Mistral-7B-v0.2</td></tr>
+              <tr><td class="cell-left">Cache Budget (<em>B</em>)</td><td>128 / 256 / 512 / 1024 / 2048</td><td class="cell-left">Avg. tokens kept per head</td></tr>
+              <tr><td class="cell-left">Safeguard Floor (α)</td><td>0.05 (HPO)</td><td class="cell-left">Minimum uniform budget fraction</td></tr>
+              <tr><td class="cell-left">Observation Window</td><td>16 tokens (HPO)</td><td class="cell-left">Recent queries scoring past KVs</td></tr>
+              <tr><td class="cell-left">Pooling / Kernel Size</td><td>maxpool, k = 9 (HPO)</td><td class="cell-left">Smooths attention importance</td></tr>
+              <tr><td class="cell-left">Evaluation Mode</td><td>Question-Aware</td><td class="cell-left">16 LongBench tasks</td></tr>
             </tbody>
           </table>
         </div>

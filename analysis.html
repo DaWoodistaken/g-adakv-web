@@ -16,12 +16,17 @@
         <p class="submission-text">Deep Analysis Figures, Deployment Guide &amp; Reproducibility</p>
 
         <div class="authors">
-          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span>Davut Yasir Cano</span><sup>1</sup>
           <span class="author-sep">·</span>
-          <span>Global-AdaKV Research</span><sup>1</sup>
+          <span>Emir Zal Öztunç</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Oğuzhan Çelik</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Mehmet Tunçel</span><sup>2</sup>
         </div>
         <div class="affiliations">
-          <sup>1</sup>Robustness gap, Pareto frontier, attention entropy correlation &amp; Docker quick start
+          <sup>1</sup>Department of Artificial Intelligence and Data Engineering, Istanbul Technical University, Istanbul, Turkey<br>
+          <sup>2</sup>Artificial Intelligence and Data Science Application and Research Center, Istanbul Technical University, Istanbul, Turkey
         </div>
 
         <div class="action-buttons">
@@ -66,8 +71,8 @@
             </div>
             <div class="cube-face cube-face-left">
               <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span>12/12 Wins</span>
-              <span class="cube-face-sub">LongBench Suite</span>
+              <span>9/10 Wins</span>
+              <span class="cube-face-sub">B = 128 – 2048</span>
             </div>
           </div>
         </div>
@@ -78,22 +83,22 @@
   <main class="poster-container">
     <section class="grid-2">
       <article class="content-section">
-        <h2 class="section-title">Aware vs. Agnostic Robustness Gap</h2>
+        <h2 class="section-title">Accuracy Scaling Across Budgets (B = 128 – 2048)</h2>
         <div class="fig-frame">
-          <img src="figures/fig2_robustness_gap.png" class="zoomable-fig" alt="Robustness gap delta between Question-Aware and Question-Agnostic evaluations" data-caption="Robustness gap (Δ = Aware − Agnostic). On Mistral-7B-v0.2 at B=512, G-AdaKV cuts the gap from 10.52 (AdaKV-Pyramid) down to 9.78 (−7.0% relative reduction).">
+          <img src="figures/fig1_accuracy_vs_budget.png" class="zoomable-fig" alt="KV Cache Budget vs LongBench Average Score (Question-Aware, B = 128 to 2048)" data-caption="Question-Aware scaling from B = 128 to B = 2048 across both backbones. G-AdaKV (HPO) wins 9/10 overall configs and 10/10 vs. Ada-Pyramid.">
         </div>
         <p class="fig-caption">
-          Quantifies degradation when KV eviction occurs <em>before</em> the query is visible (prefix caching / streaming). On <strong>Mistral-7B-v0.2 (B=512)</strong>, G-AdaKV yields the smallest gap (<strong>9.78</strong> vs. 10.52 for AdaKV-Pyramid).
+          On both <strong>LLaMA-3.1-8B-Instruct</strong> and <strong>Mistral-7B-Instruct-v0.2</strong>, G-AdaKV (HPO) delivers its largest gains under constrained budgets (<em>B</em> = 128, 256) and maintains top accuracy as budgets scale to <em>B</em> = 2048.
         </p>
       </article>
 
       <article class="content-section">
-        <h2 class="section-title">Pareto Efficiency Frontier</h2>
+        <h2 class="section-title">Cross-Model Selection (LLaMA vs. Mistral)</h2>
         <div class="fig-frame">
-          <img src="figures/fig4_pareto_frontier.png" class="zoomable-fig" alt="Pareto efficiency frontier plotting LongBench average score against peak GPU memory" data-caption="Pareto frontier of accuracy vs. peak GPU memory. G-AdaKV delivers the highest accuracy across all budgets with ~7–9% memory overhead while eliminating >1,250 ms KV update cost.">
+          <img src="figures/fig_llama_vs_mistral_b512.png" class="zoomable-fig" alt="Comparison of G-AdaKV token selection on LLaMA-3.1-8B-Instruct versus Mistral-7B-Instruct-v0.2 at B=512" data-caption="Both architectures exhibit distinct, non-monotonic layer capacities discovered automatically by global Top-K selection.">
         </div>
         <p class="fig-caption">
-          G-AdaKV achieves the top accuracy at every budget while matching baseline generation latency (~2.88 s on LLaMA-3.1-8B) and eliminating explicit KV-update overhead (<strong>0 ms</strong> vs. 1,255–1,374 ms).
+          Side-by-side selection behavior at <strong>B = 512</strong> confirms that G-AdaKV adapts naturally to each architecture's depth profile without hand-tuned per-model schedules.
         </p>
       </article>
     </section>
@@ -151,11 +156,11 @@
               <tr><th>Deployment Scenario</th><th>Recommended</th><th>Rationale</th></tr>
             </thead>
             <tbody>
-              <tr><td class="cell-left">Streaming / Prefix Caching</td><td class="m-h">G-AdaKV</td><td class="cell-left">Smallest agnostic gap; 0 ms KV update</td></tr>
-              <tr><td class="cell-left">Maximum Accuracy (Aware)</td><td class="m-h">G-AdaKV</td><td class="cell-left">Best average across all 12/12 configs</td></tr>
-              <tr><td class="cell-left">Tight Budget (B = 128)</td><td class="m-h">G-AdaKV</td><td class="cell-left">Largest gain over baselines (+0.70 / +1.40)</td></tr>
-              <tr><td class="cell-left">Multi-Hop / Long QA</td><td class="m-h">G-AdaKV</td><td class="cell-left">Extra capacity for evidence-heavy layers</td></tr>
-              <tr><td class="cell-left">Strict Peak VRAM Limit</td><td class="m-s">AdaKV / AdaSnap</td><td class="cell-left">~1.2–1.4 GB lower peak GPU memory</td></tr>
+              <tr><td class="cell-left">Tight Budget (B = 128)</td><td class="m-h">G-AdaKV (HPO)</td><td class="cell-left">Largest margin (+1.61 LLaMA / +1.91 Mistral vs. Snap)</td></tr>
+              <tr><td class="cell-left">Mid-Range (B = 256 – 512)</td><td class="m-h">G-AdaKV (HPO)</td><td class="cell-left">Strong gains on QA &amp; Summarization; 0 ms KV update</td></tr>
+              <tr><td class="cell-left">High Budget (B = 1024 – 2048)</td><td class="m-h">G-AdaKV (HPO)</td><td class="cell-left">4/4 wins across both models up to 49.20 / 41.01 avg.</td></tr>
+              <tr><td class="cell-left">Multi-Hop / Long QA</td><td class="m-h">G-AdaKV (HPO)</td><td class="cell-left">Extra capacity for evidence-heavy intermediate layers</td></tr>
+              <tr><td class="cell-left">Strict Peak VRAM Limit</td><td class="m-s">AdaKV / AdaSnap</td><td class="cell-left">~1.2–1.4 GB lower peak GPU memory at B = 512</td></tr>
             </tbody>
           </table>
         </div>
@@ -170,14 +175,15 @@ git clone https://github.com/emir-oztunc/Global---AdaKV.git
 cd Global---AdaKV
 docker build -t g-adakv:latest .
 
-# 2. Run LongBench evaluation (G-AdaKV = --mode dyn)
+# 2. Run LongBench evaluation (G-AdaKV HPO: fa=0.05, w=16, k=9)
 cd experiments/LongBench
 python pred.py \
   --model_name_or_path mistralai/Mistral-7B-Instruct-v0.2 \
   --max_length 60000 \
-  --out_name mistral_gadakv_b256 \
+  --out_name mistral_gadakv_hpo_b256 \
   --mode dyn \
-  --budget 256
+  --budget 256 \
+  --floor_alpha 0.05
 
 # 3. Compute task scores
 python eval.py</pre>

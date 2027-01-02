@@ -8,15 +8,10 @@
     mistral: 'Mistral-7B-Instruct-v0.2'
   };
 
-  var REGIME_LABELS = {
-    aware: 'Question-Aware',
-    agnostic: 'Question-Agnostic'
-  };
-
   var METHOD_KEYS = ['ada-snap', 'ada-pyramid', 'dyn'];
   var METHOD_LABELS = {
     'ada-snap': 'AdaSnapKV',
-    'ada-pyramid': 'AdaKV-Pyr',
+    'ada-pyramid': 'AdaPyr',
     dyn: 'G-AdaKV'
   };
 
@@ -197,7 +192,7 @@
     var kpiSpread = document.getElementById('kpi-spread');
     var scoreMain = document.getElementById('demo-score-main');
     var scoreAware = document.getElementById('demo-score-aware');
-    var scoreAgnostic = document.getElementById('demo-score-agnostic');
+    var scoreOverall = document.getElementById('demo-score-overall');
     var heatCanvas = document.getElementById('heatmap-canvas');
     var profCanvas = document.getElementById('profile-canvas');
     var readout = document.getElementById('heatmap-tooltip-bar');
@@ -450,18 +445,18 @@
       kpiPeakLayer.textContent = 'layer ' + midPeakIdx;
       kpiSpread.textContent = minLayer > 0 ? (maxLayer / minLayer).toFixed(1) + '×' : '-';
 
-      // Real LongBench task scores
+      // Real LongBench Question-Aware task scores (HPO)
       var key = taskMeta.csvKey;
-      var awDyn = DATA.accuracy[model].aware[budgetStr].dyn[key];
-      var awPyr = DATA.accuracy[model].aware[budgetStr]['ada-pyramid'][key];
-      var awSnap = DATA.accuracy[model].aware[budgetStr]['ada-snap'][key];
-      var agDyn = DATA.accuracy[model].agnostic[budgetStr].dyn[key];
-      var agPyr = DATA.accuracy[model].agnostic[budgetStr]['ada-pyramid'][key];
-      var agSnap = DATA.accuracy[model].agnostic[budgetStr]['ada-snap'][key];
+      var awDyn = DATA.accuracy[model][budgetStr].dyn[key];
+      var awPyr = DATA.accuracy[model][budgetStr]['ada-pyramid'][key];
+      var awSnap = DATA.accuracy[model][budgetStr]['ada-snap'][key];
+      var avgDyn = DATA.accuracy[model][budgetStr].dyn.Average;
+      var avgPyr = DATA.accuracy[model][budgetStr]['ada-pyramid'].Average;
+      var avgSnap = DATA.accuracy[model][budgetStr]['ada-snap'].Average;
 
       scoreMain.textContent = awDyn.toFixed(2) + ' ' + taskMeta.metric;
-      scoreAware.textContent = 'Aware — G-AdaKV: ' + awDyn.toFixed(2) + ' | AdaPyr: ' + awPyr.toFixed(2) + ' (' + formatSigned(awDyn - awPyr) + ') | AdaSnap: ' + awSnap.toFixed(2) + ' (' + formatSigned(awDyn - awSnap) + ')';
-      scoreAgnostic.textContent = 'Agnostic — G-AdaKV: ' + agDyn.toFixed(2) + ' | AdaPyr: ' + agPyr.toFixed(2) + ' (' + formatSigned(agDyn - agPyr) + ') | AdaSnap: ' + agSnap.toFixed(2) + ' (' + formatSigned(agDyn - agSnap) + ')';
+      scoreAware.textContent = 'Task — G-AdaKV: ' + awDyn.toFixed(2) + ' | AdaPyr: ' + awPyr.toFixed(2) + ' (' + formatSigned(awDyn - awPyr) + ') | AdaSnap: ' + awSnap.toFixed(2) + ' (' + formatSigned(awDyn - awSnap) + ')';
+      scoreOverall.textContent = 'Overall 16-Task Avg (B=' + budgetStr + ') — G-AdaKV: ' + avgDyn.toFixed(2) + ' | AdaPyr: ' + avgPyr.toFixed(2) + ' | AdaSnap: ' + avgSnap.toFixed(2);
 
       // Regime cards
       var shallowTok = sumRange(gLayers, 0, 3);
@@ -548,7 +543,6 @@
 
     var state = {
       model: 'llama',
-      eval_type: 'aware',
       budget: 'all'
     };
 
@@ -559,9 +553,8 @@
     var filterBtns = root.querySelectorAll('.filter-pill');
 
     function renderTables() {
-      var budgets = state.budget === 'all' ? ['128', '256', '512'] : [state.budget];
-      titleEl.textContent = 'LongBench 16-Task Performance — ' + MODEL_LABELS[state.model] + ' (' + REGIME_LABELS[state.eval_type] + ')';
-      profSub.textContent = 'Measured on ' + MODEL_LABELS[state.model] + ' (' + REGIME_LABELS[state.eval_type] + '):';
+      var budgets = state.budget === 'all' ? ['128', '256', '512', '1024', '2048'] : [state.budget];
+      titleEl.textContent = 'LongBench 16-Task Performance — ' + MODEL_LABELS[state.model] + ' (Question-Aware)';
 
       // Build accuracy table
       table.replaceChildren();
@@ -575,7 +568,7 @@
       trTop.appendChild(thMetric);
 
       budgets.forEach(function (b) {
-        var thB = el('th', '', 'Budget B = ' + b);
+        var thB = el('th', '', 'B = ' + b);
         thB.setAttribute('colspan', '3');
         trTop.appendChild(thB);
       });
@@ -591,7 +584,7 @@
       table.appendChild(thead);
 
       var tbody = el('tbody');
-      var dataSlice = DATA.accuracy[state.model][state.eval_type];
+      var dataSlice = DATA.accuracy[state.model];
 
       CATEGORY_ORDER.forEach(function (catName) {
         var catTasks = DATA.tasks.filter(function (t) { return t.category === catName; });
@@ -630,7 +623,18 @@
       tbody.appendChild(avgTr);
       table.appendChild(tbody);
 
-      // Build profiling table
+      // Build profiling table (measured at B = 128, 256, 512)
+      var pSlice = DATA.profiling[state.model];
+      var profBudgets = budgets.filter(function (b) {
+        return Object.prototype.hasOwnProperty.call(pSlice, b);
+      });
+      if (profBudgets.length === 0) {
+        profBudgets = ['128', '256', '512'];
+        profSub.textContent = 'Measured on ' + MODEL_LABELS[state.model] + ' (Profiling measured at B = 128–512):';
+      } else {
+        profSub.textContent = 'Measured on ' + MODEL_LABELS[state.model] + ' (Question-Aware, B = ' + profBudgets.join(', ') + '):';
+      }
+
       profTable.replaceChildren();
       var pHead = el('thead');
       var pHr = el('tr');
@@ -641,8 +645,7 @@
       profTable.appendChild(pHead);
 
       var pBody = el('tbody');
-      var pSlice = DATA.profiling[state.model][state.eval_type];
-      budgets.forEach(function (b) {
+      profBudgets.forEach(function (b) {
         METHOD_KEYS.forEach(function (m) {
           var row = pSlice[b][m];
           var tr = el('tr');

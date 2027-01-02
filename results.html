@@ -13,15 +13,20 @@
     <div class="hero-inner">
       <div class="hero-main">
         <h1 class="hero-title">G-AdaKV: Cross-Layer Dynamic KV Cache<br>Management for Efficient LLM Inference</h1>
-        <p class="submission-text">LongBench 16-Task Results, Statistical Significance &amp; GPU Profiling</p>
+        <p class="submission-text">LongBench 16-Task Question-Aware Results (B = 128 – 2048, G-AdaKV HPO)</p>
 
         <div class="authors">
-          <a href="https://github.com/emir-oztunc" target="_blank" rel="noopener noreferrer" class="author-name">Emir Öztunç</a><sup>1</sup>
+          <span>Davut Yasir Cano</span><sup>1</sup>
           <span class="author-sep">·</span>
-          <span>Global-AdaKV Research</span><sup>1</sup>
+          <span>Emir Zal Öztunç</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Oğuzhan Çelik</span><sup>1</sup>
+          <span class="author-sep">·</span>
+          <span>Mehmet Tunçel</span><sup>2</sup>
         </div>
         <div class="affiliations">
-          <sup>1</sup>36 complete runs · LLaMA-3.1-8B-Instruct &amp; Mistral-7B-Instruct-v0.2 · Aware &amp; Agnostic
+          <sup>1</sup>Department of Artificial Intelligence and Data Engineering, Istanbul Technical University, Istanbul, Turkey<br>
+          <sup>2</sup>Artificial Intelligence and Data Science Application and Research Center, Istanbul Technical University, Istanbul, Turkey
         </div>
 
         <div class="action-buttons">
@@ -47,7 +52,7 @@
             <a href="results.html" class="tab-pill tab-results is-active" aria-current="page"><span class="tab-dot" aria-hidden="true"></span>Benchmarks</a>
             <a href="analysis.html" class="tab-pill tab-analysis">Analysis</a>
           </div>
-          <span class="nav-hint">filter model, regime &amp; budget</span>
+          <span class="nav-hint">filter model &amp; budget (B = 128 – 2048)</span>
         </nav>
       </div>
 
@@ -66,8 +71,8 @@
             </div>
             <div class="cube-face cube-face-left">
               <svg class="cube-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span>12/12 Wins</span>
-              <span class="cube-face-sub">LongBench Suite</span>
+              <span>9/10 Wins</span>
+              <span class="cube-face-sub">B = 128 – 2048</span>
             </div>
           </div>
         </div>
@@ -84,24 +89,21 @@
           <button type="button" class="filter-pill is-active" data-filter="model" data-value="llama">LLaMA-3.1-8B</button>
           <button type="button" class="filter-pill" data-filter="model" data-value="mistral">Mistral-7B-v0.2</button>
         </div>
-        <div class="filter-group" role="group" aria-label="Evaluation regime filter">
-          <span class="filter-label">Regime:</span>
-          <button type="button" class="filter-pill is-active" data-filter="eval_type" data-value="aware">Question-Aware</button>
-          <button type="button" class="filter-pill" data-filter="eval_type" data-value="agnostic">Question-Agnostic</button>
-        </div>
         <div class="filter-group" role="group" aria-label="Budget filter">
           <span class="filter-label">Budget:</span>
           <button type="button" class="filter-pill is-active" data-filter="budget" data-value="all">All Budgets</button>
           <button type="button" class="filter-pill" data-filter="budget" data-value="128">B = 128</button>
           <button type="button" class="filter-pill" data-filter="budget" data-value="256">B = 256</button>
           <button type="button" class="filter-pill" data-filter="budget" data-value="512">B = 512</button>
+          <button type="button" class="filter-pill" data-filter="budget" data-value="1024">B = 1024</button>
+          <button type="button" class="filter-pill" data-filter="budget" data-value="2048">B = 2048</button>
         </div>
       </div>
     </section>
 
     <section class="content-section">
       <h2 class="section-title">
-        <span id="results-table-title">LongBench 16-Task Performance — LLaMA-3.1-8B (Question-Aware)</span>
+        <span id="results-table-title">LongBench 16-Task Performance — LLaMA-3.1-8B-Instruct (Question-Aware)</span>
         <span class="fig-hint">Higher is better</span>
       </h2>
       <div class="table-wrap">
@@ -109,26 +111,28 @@
       </div>
       <div class="table-legend">
         <span><span class="legend-best">● Bold Green</span> = Best score per task &amp; budget &nbsp;|&nbsp; <span class="legend-second">● Underlined Blue</span> = 2nd Best</span>
-        <span>All numbers loaded directly from <code>master_accuracy_results.csv</code></span>
+        <span>G-AdaKV (HPO): <code>floor_alpha=0.05, window_size=16, pooling=maxpool, kernel_size=9</code></span>
       </div>
     </section>
 
     <section class="grid-2">
       <article class="content-section">
-        <h2 class="section-title">Statistical Significance Summary</h2>
+        <h2 class="section-title">Statistical &amp; Margin Summary</h2>
         <p class="prose-sm">
-          G-AdaKV wins <strong>12 out of 12</strong> model × budget × regime configurations (sign test <strong><em>p</em> &lt; 0.001</strong> under H₀: 50% win rate). Advantages are largest under tight memory budgets (B = 128) and prefix-caching agnostic inference.
+          Across all 10 Question-Aware model × budget configurations (<em>B</em> ∈ {128, 256, 512, 1024, 2048}), <strong>G-AdaKV (HPO)</strong> wins <strong>9/10 overall</strong> (<strong>5/5</strong> on LLaMA-3.1-8B, <strong>4/5</strong> on Mistral-7B-v0.2) and <strong>10/10</strong> against Ada-Pyramid. Gains are largest under tight memory budgets (<em>B</em> = 128).
         </p>
         <div class="table-wrap">
           <table class="mini-table">
             <thead>
-              <tr><th>Comparison (N = 6 each)</th><th>Mean Δ</th><th>Std Δ</th><th>Min Δ</th><th>Max Δ</th></tr>
+              <tr><th>Comparison</th><th>N</th><th>Mean Δ</th><th>Std Δ</th><th>Min Δ</th><th>Max Δ</th></tr>
             </thead>
             <tbody>
-              <tr><td class="cell-left">G-AdaKV vs. AdaKV-Pyr (Aware)</td><td class="m-h">+0.50</td><td>±0.14</td><td>+0.30</td><td>+0.70</td></tr>
-              <tr><td class="cell-left">G-AdaKV vs. AdaSnapKV (Aware)</td><td class="m-h">+0.51</td><td>±0.38</td><td>+0.25</td><td class="m-h">+1.40</td></tr>
-              <tr><td class="cell-left">G-AdaKV vs. AdaKV-Pyr (Agnostic)</td><td class="m-h">+0.75</td><td>±0.30</td><td>+0.37</td><td class="m-h">+1.26</td></tr>
-              <tr><td class="cell-left">G-AdaKV vs. AdaSnapKV (Agnostic)</td><td class="m-h">+0.55</td><td>±0.19</td><td>+0.17</td><td>+0.70</td></tr>
+              <tr><td class="cell-left">LLaMA: G-AdaKV vs. Ada SnapKV</td><td>5</td><td class="m-h">+0.72</td><td>±0.63</td><td>+0.06</td><td>+1.61</td></tr>
+              <tr><td class="cell-left">LLaMA: G-AdaKV vs. Ada Pyramid</td><td>5</td><td class="m-h">+0.84</td><td>±0.57</td><td>+0.24</td><td>+1.56</td></tr>
+              <tr><td class="cell-left">Mistral: G-AdaKV vs. Ada SnapKV</td><td>5</td><td class="m-h">+0.54</td><td>±0.80</td><td>-0.09</td><td class="m-h">+1.91</td></tr>
+              <tr><td class="cell-left">Mistral: G-AdaKV vs. Ada Pyramid</td><td>5</td><td class="m-h">+0.70</td><td>±0.43</td><td>+0.22</td><td>+1.35</td></tr>
+              <tr><td class="cell-left"><strong>Combined: vs. Ada SnapKV</strong></td><td>10</td><td class="m-h">+0.63</td><td>±0.68</td><td>-0.09</td><td class="m-h">+1.91</td></tr>
+              <tr><td class="cell-left"><strong>Combined: vs. Ada Pyramid</strong></td><td>10</td><td class="m-h">+0.77</td><td>±0.48</td><td>+0.22</td><td>+1.56</td></tr>
             </tbody>
           </table>
         </div>
@@ -137,7 +141,7 @@
       <article class="content-section">
         <h2 class="section-title">Hardware Profiling Table</h2>
         <p class="prose-sm" id="profiling-table-subtitle">
-          Measured generation latency, peak GPU memory, compression ratio, and explicit KV-update cost:
+          Measured generation latency, peak GPU memory, compression ratio, and explicit KV-update cost (B = 128 – 512):
         </p>
         <div class="table-wrap">
           <table class="mini-table" id="profiling-results-table"></table>
@@ -147,14 +151,14 @@
 
     <section class="content-section">
       <h2 class="section-title">
-        <span>Accuracy Scaling vs. KV Cache Budget</span>
+        <span>Accuracy Scaling vs. KV Cache Budget (B = 128 – 2048)</span>
         <span class="fig-hint">Click image to zoom</span>
       </h2>
       <div class="fig-frame">
-        <img src="figures/fig1_accuracy_vs_budget.png" class="zoomable-fig" alt="KV Cache Budget vs LongBench Average Score for LLaMA-3.1-8B and Mistral-7B-v0.2" data-caption="G-AdaKV (green diamonds) forms the strict upper envelope across all budgets (128, 256, 512) and both evaluation regimes (solid: Aware, dashed: Agnostic).">
+        <img src="figures/fig1_accuracy_vs_budget.png" class="zoomable-fig" alt="KV Cache Budget vs LongBench Average Score (Question-Aware, B = 128 to 2048) for LLaMA-3.1-8B-Instruct and Mistral-7B-Instruct-v0.2" data-caption="Question-Aware scaling curves from B = 128 to B = 2048. G-AdaKV (HPO) achieves the highest average on 5/5 LLaMA budgets and 4/5 Mistral budgets, with largest margins at tight budgets (B = 128, 256).">
       </div>
       <p class="fig-caption">
-        Across both <strong>LLaMA-3.1-8B</strong> and <strong>Mistral-7B-v0.2</strong>, G-AdaKV consistently forms the upper envelope at every budget point in both Question-Aware (solid curves) and Question-Agnostic (dashed curves) evaluation regimes.
+        Question-Aware LongBench average score across <strong>B = 128 – 2048</strong>. <strong>G-AdaKV (HPO)</strong> leads decisively at low budgets (+1.61 on LLaMA, +1.91 on Mistral at <em>B</em> = 128 vs. Ada SnapKV) and converges smoothly at high budgets as cache capacity approaches full context.
       </p>
     </section>
   </main>
